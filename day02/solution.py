@@ -5,26 +5,27 @@ with open('input.txt') as f:
     input = f.read()
 
 
-positions = {
-    "r": {"o":1, "y":2, "g":3, "b":4, "v":5, 'r':6},
-    'o': {'y':1, 'g':2, 'b':3, 'v':4, 'r':5, 'o':6},
-    'y': {'g':1, 'b':2, 'v':3, 'r':4, 'o':5, 'y':6},
-    'g': {'b':1, 'v':2, 'r':3, 'o':4, 'y':5, 'g':6},
-    'b': {'v':1, 'r':2, 'o':3, 'y':4, 'g':5, 'b':6},
-    'v': {'r':1, 'o':2, 'y':3, 'g':4, 'b':5, 'v':6},
-}
+positions = {'r':0, 'o':1, 'y':2, 'g':3, 'b':4, 'v':5}
 
+
+# we can just use modulo arithmetic to get distance
+def get_distance(a, b):
+    dist = (positions[b] - positions[a]) % 6 
+    if dist == 0:
+        return 6
+    else:
+        return dist
 
 # part 1
+def part1(x):
+    result = 0
+    curr = 'r'
+    for way in x.strip():
+        result += get_distance(curr, way)
+        curr = way
+    return result
 
-result = 0
-curr = 'r'
-for way in input.strip():
-    result += positions[curr][way]
-    curr = way
-
-print(result)
-
+print(part1(input))
 
 # part 2
 # deduplicate the letters we have
@@ -48,11 +49,11 @@ curr = 'r'
 while len(remaining_letters) != 0:
     farthest = ("", -1)
     for l in remaining_letters:
-        if positions[curr][l] > farthest[1]:
-            farthest = (l, positions[curr][l])
+        if get_distance(curr, l) > farthest[1]:
+            farthest = (l, get_distance(curr, l))
     str_builder += farthest[0] * count[farthest[0]]
     curr = farthest[0]
     remaining_letters.remove(farthest[0])
 
-print(str_builder)
+print(part1(str_builder))
 
